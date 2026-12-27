@@ -12,11 +12,11 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-      - name: Install Linux GTK & Build APK
+      - name: Accept Licenses & Build APK
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev clang cmake ninja-build pkg-config
-          sed -i 's|https://huggingface.co|https://huggingface.co|g' main.py
+          yes | flutter doctor --android-licenses || true
           pip install flet==0.24.1 requests
           flet build apk --project "rocky_video_app" --product "Rocky Video App" --org "com.rocky.video" --include-packages flet requests
       - name: Upload APK
