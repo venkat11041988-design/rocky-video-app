@@ -1,35 +1,23 @@
-name: Build Android APK
+name: Build Rocky APK
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Dependencies
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+      - name: Build APK
         run: |
-          sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
-          pip3 install --user buildozer==1.5.0 cython==0.29.33 virtualenv "setuptools<70.0.0"
-      - name: Setup Android SDK & Build APK
-        run: |
-          export PATH=$PATH:~/.local/bin
-          mkdir -p ~/.buildozer/android/platform
-          cp -r /usr/local/lib/android/sdk ~/.buildozer/android/platform/android-sdk
-          ln -s ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest ~/.buildozer/android/platform/android-sdk/tools
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --licenses || true
-          rm -f buildozer.spec
-          buildozer init
-          sed -i 's/title = My Application/title = Rocky Video App/g' buildozer.spec
-          sed -i 's/package.name = myapp/package.name = rockyvideo/g' buildozer.spec
-          sed -i 's/requirements = python3,kivy/requirements = python3,kivy==2.2.1,requests,urllib3,certifi,charset-normalizer,idna/g' buildozer.spec
-          sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/g' buildozer.spec
-          sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE/g' buildozer.spec
-          sed -i 's/#android.skip_update = False/android.skip_update = True/g' buildozer.spec
-          sed -i 's/#android.ndk = 25b/android.ndk = 25b/g' buildozer.spec
-          sed -i 's/android.archs = arm64-v8a, armeabi-v7a/android.archs = arm64-v8a/g' buildozer.spec
-          buildozer -v android debug
+          pip install flet==0.24.1 requests
+          flet build apk --project "rocky_video_app" --product "Rocky Video App" --org "com.rocky.video" --include-packages flet requests
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: rocky-video-app
-          path: bin/*.apk
+          path: build/apk/*.apk
