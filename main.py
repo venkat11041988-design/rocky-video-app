@@ -1,5 +1,6 @@
 import flet as ft
-import requests
+import urllib.request
+import json
 
 API_URL = "https://huggingface.co"
 
@@ -26,16 +27,21 @@ def main(page: ft.Page):
         page.update()
 
         try:
-            headers = {"Authorization": f"Bearer {token}"}
-            res = requests.post(API_URL, headers=headers, json={"inputs": matter})
-            if res.status_code == 200:
+            data = json.dumps({"inputs": matter}).encode("utf-8")
+            req = urllib.request.Request(
+                API_URL,
+                data=data,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=180) as res:
+                video_bytes = res.read()
                 with open("/sdcard/Download/Rocky_AI_Video.mp4", "wb") as f:
-                    f.write(res.content)
+                    f.write(video_bytes)
                 status_text.value = "Success! Saved as Rocky_AI_Video.mp4 in Downloads."
                 status_text.color = "green"
-            else:
-                status_text.value = f"API Error: {res.status_code}"
-                status_text.color = "red"
         except Exception as ex:
             status_text.value = f"Error: {str(ex)}"
             status_text.color = "red"
