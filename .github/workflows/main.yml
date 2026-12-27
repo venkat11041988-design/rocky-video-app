@@ -22,8 +22,8 @@ jobs:
           printf '#!/bin/bash\nif [[ "$1" == "doctor" ]]; then exit 0; fi\nexec "%s" "$@"\n' "$REAL_FLUTTER" > ~/fakebin/flutter
           chmod +x ~/fakebin/flutter
           export PATH="$HOME/fakebin:$PATH"
-          pip install flet==0.25.2 requests
-          flet build apk --project "rocky_video_app" --product "Rocky Video App" --org "com.rocky.video" --include-packages flet requests
+          pip install flet==0.25.2
+          flet build apk --project "rocky_video_app" --product "Rocky Video App" --org "com.rocky.video"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
