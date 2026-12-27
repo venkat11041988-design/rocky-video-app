@@ -15,7 +15,8 @@ jobs:
           export PATH=$PATH:~/.local/bin
           mkdir -p ~/.buildozer/android/platform
           cp -r /usr/local/lib/android/sdk ~/.buildozer/android/platform/android-sdk
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          ln -s ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest ~/.buildozer/android/platform/android-sdk/tools
+          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --licenses || true
           rm -f buildozer.spec
           buildozer init
           sed -i 's/title = My Application/title = Rocky Video App/g' buildozer.spec
