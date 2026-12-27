@@ -13,20 +13,17 @@ jobs:
           sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
           gh repo clone kivy/buildozer
           pip3 install --user ./buildozer cython==0.29.33 virtualenv "setuptools<70.0.0"
-      - name: Configure & Build APK
+      - name: Fresh Init & Build APK
         run: |
           export PATH=$PATH:~/.local/bin
-          sed -i 's/title = My AI Video App/title = Rocky Video App/g' buildozer.spec
-          sed -i 's/requirements = .*/requirements = python3,kivy,requests,urllib3,certifi,charset-normalizer,idna/g' buildozer.spec
-          sed -i 's/^android.accept_sdk_license/#android.accept_sdk_license/g' buildozer.spec
-          sed -i 's/^android.api/#android.api/g' buildozer.spec
-          sed -i 's/^android.ndk/#android.ndk/g' buildozer.spec
-          sed -i 's/^p4a.branch/#p4a.branch/g' buildozer.spec
-          echo "" >> buildozer.spec
-          echo "android.accept_sdk_license = True" >> buildozer.spec
-          echo "android.api = 33" >> buildozer.spec
-          echo "android.ndk = 25b" >> buildozer.spec
-          echo "p4a.branch = develop" >> buildozer.spec
+          rm -f buildozer.spec
+          buildozer init
+          sed -i 's/title = My Application/title = Rocky Video App/g' buildozer.spec
+          sed -i 's/package.name = myapp/package.name = rockyvideo/g' buildozer.spec
+          sed -i 's/requirements = python3,kivy/requirements = python3,kivy,requests,urllib3,certifi,charset-normalizer,idna/g' buildozer.spec
+          sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/g' buildozer.spec
+          sed -i 's/#android.permissions = INTERNET/android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE/g' buildozer.spec
+          sed -i 's/log_level = 1/log_level = 2/g' buildozer.spec
           buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
