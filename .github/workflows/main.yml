@@ -8,14 +8,13 @@ jobs:
       - name: Install Buildozer and Dependencies
         run: |
           sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
+          sudo apt install -y git zip unzip openjdk-11-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
           pip3 install --user buildozer==1.5.0 cython==0.29.33 virtualenv "setuptools<70.0.0"
       - name: Configure & Build APK
         run: |
           export PATH=$PATH:~/.local/bin
-          sed -i 's|https://huggingface.co|https://huggingface.co|g' main.py
           sed -i 's/title = My AI Video App/title = Rocky Video App/g' buildozer.spec
-          sed -i 's/requirements = .*/requirements = python3,kivy,requests,urllib3,certifi,charset-normalizer,idna,ffmpeg/g' buildozer.spec
+          sed -i 's/requirements = .*/requirements = python3,kivy,requests,urllib3,certifi,charset-normalizer,idna/g' buildozer.spec
           sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/g' buildozer.spec
           sed -i 's/#android.api = 31/android.api = 33/g' buildozer.spec
           sed -i 's/#android.ndk = 25b/android.ndk = 25b/g' buildozer.spec
