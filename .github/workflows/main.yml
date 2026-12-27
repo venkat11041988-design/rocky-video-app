@@ -18,11 +18,13 @@ jobs:
           sed -i 's/^android.accept_sdk_license/#android.accept_sdk_license/g' buildozer.spec
           sed -i 's/^android.api/#android.api/g' buildozer.spec
           sed -i 's/^android.ndk/#android.ndk/g' buildozer.spec
+          sed -i 's/^android.build_tools/#android.build_tools/g' buildozer.spec
           sed -i 's/^p4a.branch/#p4a.branch/g' buildozer.spec
           echo "" >> buildozer.spec
           echo "android.accept_sdk_license = True" >> buildozer.spec
           echo "android.api = 33" >> buildozer.spec
           echo "android.ndk = 25b" >> buildozer.spec
+          echo "android.build_tools = 33.0.2" >> buildozer.spec
           echo "p4a.branch = develop" >> buildozer.spec
           buildozer -v android debug
       - name: Upload APK
